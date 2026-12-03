@@ -1,0 +1,48 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.venv/
+venv/
+env/
+ENV/
+.ipynb_checkpoints/
+.vscode/
+
+# Local secrets and environment settings
+.env
+.env.*
+!.env.example
+
+# Test, build, and runtime output
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+*.log
+
+# Local caches, checkpoints, and model weights
+.cache/
+checkpoints/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.joblib
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# data and generated artifacts (keep the .gitkeep placeholders)
+data/*
+!data/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+*.faiss
+*.npy

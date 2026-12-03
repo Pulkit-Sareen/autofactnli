@@ -1,0 +1,19 @@
+# AutoFactNLI requirements (install yourself: pip install -r requirements.txt)
+# Core (imported by the code)
+numpy>=1.24,<3
+pyyaml>=6.0,<7
+tqdm>=4.65,<5
+torch>=2.1,<3
+transformers>=4.40,<6
+sentencepiece>=0.1.99      # T5 tokenizer for the TRUE NLI checkpoint
+protobuf>=3.20             # required by some T5 tokenizer conversions
+accelerate>=0.26           # low-memory / device_map loading of the 11B TRUE model
+sentence-transformers>=2.7,<6   # GTR-Base embeddings
+faiss-cpu>=1.7.4,<2        # dense index (use faiss-gpu on Linux only if you want GPU search)
+scikit-learn==1.9.1       # pin classifier behavior for reproducible HaluEval experiments
+
+# Development / tests
+pytest>=7.4
+
+# --- Optional (NOT needed for tests or the offline demo) ---
+# bitsandbytes>=0.43       # 8-bit/4-bit loading of the TRUE T5-XXL model (Linux/Colab; limited on Windows)

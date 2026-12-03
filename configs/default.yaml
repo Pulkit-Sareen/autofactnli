@@ -1,0 +1,64 @@
+# AutoFactNLI default configuration. Every key is optional; omitted keys use these defaults.
+# Override on the CLI with:  --set section.key=value   (repeatable)
+# Labels: [P]=PAPER-SPECIFIED, [V]=VERIFIED EQUIVALENT, [R]=RECONSTRUCTION CHOICE (see docs/research_notes.md)
+
+seed: 42
+device: auto            # auto | cpu | cuda | cuda:0
+
+corpus:                 # evidence corpus, built from LOCAL files only
+  raw_path: data/raw_documents      # .jsonl file ({"id","title","text"}) or directory of .txt files
+  passages_path: data/passages.jsonl
+  chunk_words: 100                  # [R] fixed word windows
+  chunk_overlap_words: 0            # [R]
+  min_chunk_words: 5
+  include_title: true               # [R] prefix passages with the article title
+
+decomposition:          # [R] text-davinci-003 is retired; default is a small local instruct model
+  backend: hf                       # hf | openai_compatible | mock
+  model: Qwen/Qwen2.5-1.5B-Instruct # NOT the paper's model
+  batch_size: 4
+  max_new_tokens: 256
+  max_facts: 20
+  prompt_path: null                 # optional custom template file containing {text}
+  api_base: https://api.openai.com/v1   # openai_compatible only (also works with vLLM/Ollama URLs)
+  api_mode: chat                    # chat | completions
+  api_key_env: OPENAI_API_KEY
+  request_timeout: 60
+  max_retries: 3
+
+retrieval:
+  embedding_model: sentence-transformers/gtr-t5-base   # [R] GTR-Base per task brief; 768-d checked at load time
+  embedding_dim: 768
+  max_seq_length: 256
+  batch_size: 64
+  normalize: true                   # [R] cosine via inner product on L2-normalised vectors
+  index_backend: faiss              # faiss | numpy (numpy: tiny/offline only)
+  index_dir: artifacts/index
+  top_k: 5                          # [R] unverified for the paper
+
+nli:
+  backend: attrscore_t5             # attrscore_t5 | true_t5 | hf_classifier | mock
+  checkpoint: osunlp/attrscore-flan-t5-xl  # [V] 3B AttributionScore FLAN-T5-XL; generates Attributable/Contradictory/Extrapolatory
+  batch_size: 4
+  max_input_tokens: 1024
+  dtype: auto                       # auto | fp32 | bf16 | fp16   (auto: bf16 on capable CUDA, else fp32)
+  quantization: none                # none | 8bit | 4bit (needs bitsandbytes, Linux/Colab)
+  entailment_label: entailment      # hf_classifier only: class NAME looked up in id2label
+  entailment_index: null            # hf_classifier only: explicit class index (overrides label lookup)
+
+aggregation:
+  threshold: 0.5                    # PLACEHOLDER; the real threshold must be tuned (scripts/evaluate.py)
+  nan_policy: skip                  # skip | zero   (invalid fact scores)
+  no_evidence_policy: zero          # zero | skip   (fact with no retrieved passages)
+  empty_decomposition_policy: sentence_fallback   # sentence_fallback | unscored
+  evidence_mode: max                # max | concat  (per-fact reduction over top-K passages) [R]
+  sentence_batch_size: 8
+
+evaluation:
+  dataset_path: data/halueval/qa_data.json   # download manually from the official HaluEval repository
+  output_dir: artifacts/eval
+  n_tune: 200                       # samples (2 examples each) used ONLY to choose the threshold
+  n_test: 500                       # disjoint samples used ONLY for the final report
+  text_mode: question_answer        # question_answer | answer   [R]
+  criterion: f1                     # f1 | accuracy
+  threshold_grid: null              # null = sweep all observed tune scores
